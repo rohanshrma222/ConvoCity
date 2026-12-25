@@ -193,11 +193,6 @@ export default function DashboardPage() {
         <div className="absolute inset-0 z-0 h-full w-full">
           <ShaderBackground />
         </div>
-        <div aria-hidden="true" className="relative z-0">
-          <div className="pointer-events-none absolute -left-[12%] top-[60px] h-[380px] w-[380px] rounded-full bg-[#B39DDB]/38 blur-[80px]" />
-          <div className="pointer-events-none absolute -right-[10%] top-[100px] h-[420px] w-[420px] rounded-full bg-[#81C784]/18 blur-[90px]" />
-          <div className="pointer-events-none absolute bottom-[10%] left-[30%] h-[300px] w-[300px] rounded-full bg-[#4A148C]/10 blur-[70px]" />
-        </div>
 
         <header className="sticky top-0 z-40">
           <div className="mx-auto flex h-[60px] max-w-[1200px] items-center gap-4 px-4 sm:gap-8 sm:px-7">

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { createFloor } from "./floor";
 
 // Characters.png: 48x96 frames, three walk frames per character, one row per direction.
 const ROW = { down: 0, left: 1, right: 2, up: 3 } as const;
@@ -14,6 +15,8 @@ const SPEED = 400;
 const PERSONAL_SPACE = 64;
 // Squashes the hearing range into an ellipse, matching the floor perspective.
 const FLOOR_SQUASH = 0.62;
+// The floor starts behind the 60px page header.
+const FLOOR_TOP = 60;
 
 type Point = { x: number; y: number };
 
@@ -60,6 +63,7 @@ export default function ProximityStage({
   className?: string;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const floorRef = useRef<HTMLCanvasElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
   const mateRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -72,6 +76,8 @@ export default function ProximityStage({
     if (!stage || !layer || !player || mates.length !== TEAMMATES.length) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const floor = floorRef.current && createFloor(floorRef.current, FLOOR_TOP);
+    const talking = TEAMMATES.map(() => false);
     let anchors: Point[] = [];
     let range = 0;
     let position: Point | null = null;
@@ -102,7 +108,9 @@ export default function ProximityStage({
       mates.forEach((mate, i) => place(mate, anchors[i]!));
       if (reducedMotion) position = besideTeammate(0);
       else position ??= { x: width / 2, y: height * (narrow ? 0.88 : 0.97) };
+      floor?.resize();
       paint(0, false);
+      floor?.draw(performance.now(), 0, position);
       layer!.style.opacity = "1";
     }
 
@@ -117,6 +125,12 @@ export default function ProximityStage({
         const dy = (position!.y - anchors[i]!.y) / FLOOR_SQUASH;
         const near = Math.min(Math.max((range - Math.hypot(dx, dy)) / (range * 0.4), 0), 1);
         mate.style.setProperty("--near", near.toFixed(3));
+        if (near > 0.6 && !talking[i]) {
+          talking[i] = true;
+          if (!reducedMotion) floor?.pulse(anchors[i]!);
+        } else if (near === 0) {
+          talking[i] = false;
+        }
         pose(mate, TEAMMATES[i]!.character, IDLE_FRAME, near > 0 ? facing(dx, dy) : ROW.down);
       });
     }
@@ -152,6 +166,7 @@ export default function ProximityStage({
         }
         paint(now, walking);
       }
+      floor?.draw(now, dt, position);
       frame = requestAnimationFrame(tick);
     }
 
@@ -166,6 +181,11 @@ export default function ProximityStage({
     };
     const onMove = (event: PointerEvent) => {
       if (event.pointerType !== "touch") steer(event);
+    };
+    const onDown = (event: PointerEvent) => {
+      steer(event);
+      const rect = stage.getBoundingClientRect();
+      floor?.pulse({ x: event.clientX - rect.left, y: event.clientY - rect.top });
     };
     const onLeave = (event: PointerEvent) => {
       if (event.pointerType !== "touch") steeredUntil = performance.now() + 2000;
@@ -184,7 +204,7 @@ export default function ProximityStage({
     });
     visibility.observe(stage);
     stage.addEventListener("pointermove", onMove);
-    stage.addEventListener("pointerdown", steer);
+    stage.addEventListener("pointerdown", onDown);
     stage.addEventListener("pointerleave", onLeave);
 
     return () => {
@@ -192,7 +212,7 @@ export default function ProximityStage({
       resizeObserver.disconnect();
       visibility.disconnect();
       stage.removeEventListener("pointermove", onMove);
-      stage.removeEventListener("pointerdown", steer);
+      stage.removeEventListener("pointerdown", onDown);
       stage.removeEventListener("pointerleave", onLeave);
     };
   }, []);
@@ -204,6 +224,17 @@ export default function ProximityStage({
 
   return (
     <div ref={stageRef} className={cn("relative", className)}>
+      {/* Runs on behind the preview panel, fading out before the next section. */}
+      <canvas
+        ref={floorRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 -top-[60px] -z-10 h-[calc(100%+460px)] w-full [mask-image:linear-gradient(to_bottom,black_55%,transparent)]"
+      />
+      {/* Quiets the blocks behind the copy. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_90%_40%_at_50%_34%,rgba(222,236,255,0.85)_35%,transparent)] md:bg-[radial-gradient(ellipse_440px_350px_at_50%_50%,rgba(222,236,255,0.85)_35%,transparent)]"
+      />
       {children}
 
       <div
