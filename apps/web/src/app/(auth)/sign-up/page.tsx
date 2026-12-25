@@ -3,14 +3,14 @@ import AuthForm from "@/components/AuthForm";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Sign In — ConvoCity",
-  description: "Sign in to your ConvoCity account.",
+  title: "Sign Up",
+  description: "Create your ConvoCity account.",
 };
 
-export default function SignInPage() {
+export default function SignUpPage() {
   return (
     <Suspense>
-      <AuthForm mode="signin" />
+      <AuthForm mode="signup" />
     </Suspense>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { CircleAlert, Eye, EyeOff } from "lucide-react";
 import { signIn, signUp } from "@/lib/auth-client";
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
@@ -31,6 +32,12 @@ const Spinner = () => (
   </svg>
 );
 
+const LABEL_CLASS = "text-[13px] font-semibold text-[#1A1A2E]";
+const INPUT_CLASS =
+  "h-12 w-full rounded-2xl border border-[#dbeafe] bg-[#f4f9ff] px-4 text-[16px] text-[#1A1A2E] outline-none transition-[background-color,border-color,box-shadow] duration-200 placeholder:text-[#7d86a3] hover:border-[#b9d8ff] focus:border-[#5A9CF8] focus:bg-white focus:ring-[3px] focus:ring-[#7BB4FF]/30";
+const FOCUS_RING =
+  "outline-none focus-visible:ring-[3px] focus-visible:ring-[#5A9CF8]/50 focus-visible:ring-offset-2";
+
 type AuthMode = "signin" | "signup";
 
 interface AuthFormProps {
@@ -43,6 +50,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const [name, setName]       = useState("");
   const [email, setEmail]     = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError]     = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -63,10 +71,14 @@ export default function AuthForm({ mode }: AuthFormProps) {
     setError("");
     setGoogleLoading(true);
     try {
-      await signIn.social({
+      const { error: err } = await signIn.social({
         provider: "google",
         callbackURL: `${window.location.origin}/v1/space`,
       });
+      if (err) {
+        setError("Google sign-in failed. Please try again.");
+        setGoogleLoading(false);
+      }
     } catch {
       setError("Google sign-in failed. Please try again.");
       setGoogleLoading(false);
@@ -89,141 +101,132 @@ export default function AuthForm({ mode }: AuthFormProps) {
         if (err) { setError(err.message ?? "Invalid email or password."); return; }
         router.push("/v1/space");
       }
+    } catch {
+      setError("We couldn't reach ConvoCity. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <main className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#F5F4F8] font-sans text-[#1A1A2E] px-4 py-8">
-      {/* Background blobs to match dashboard */}
-      <div aria-hidden="true" className="absolute inset-0 pointer-events-none flex justify-center items-center overflow-hidden">
-        <div className="absolute -left-[10%] top-[10%] h-[500px] w-[500px] rounded-full bg-[#B39DDB]/30 blur-[100px]" />
-        <div className="absolute right-[5%] bottom-[10%] h-[420px] w-[420px] rounded-full bg-[#81C784]/15 blur-[90px]" />
-        <div className="absolute right-[20%] top-[20%] h-[300px] w-[300px] rounded-full bg-[#4A148C]/10 blur-[80px]" />
-      </div>
+    <div className="w-full max-w-[440px]">
+      <div className="rounded-[32px] border border-white bg-white/90 px-6 py-8 shadow-[0_20px_60px_rgba(51,92,255,0.12)] backdrop-blur-xl sm:px-10 sm:py-10">
+        <h1 className="mb-2 text-[32px] font-bold leading-[1.1] tracking-[-0.04em] text-[#1A1A2E]">
+          {isSignup ? "Create your account" : "Welcome back"}
+        </h1>
+        <p className="mb-7 text-[15px] leading-normal text-[#5b5f7a]">
+          {isSignup
+            ? "Set up a space and bring your team in."
+            : "Sign in to get back to your spaces."}
+        </p>
 
-      <div className="w-full max-w-[440px] relative z-10">
+        <button
+          id="btn-google-auth"
+          type="button"
+          onClick={handleGoogle}
+          disabled={googleLoading || loading}
+          className={`flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-2xl border border-[#dbeafe] bg-white text-[15px] font-semibold text-[#1A1A2E] transition-[background-color,border-color,transform] duration-200 hover:border-[#7BB4FF] hover:bg-[#f4f9ff] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${FOCUS_RING}`}
+        >
+          {googleLoading ? <Spinner /> : <GoogleIcon />}
+          <span>Continue with Google</span>
+        </button>
 
-        {/* Card */}
-        <div className="bg-white/90 backdrop-blur-xl border border-white rounded-[32px] px-10 py-12 shadow-[0_18px_45px_rgba(17,24,39,0.04)]">
-          {/* Logo */}
-          <div className="flex items-center gap-2 mb-8 cursor-pointer" onClick={() => router.push("/")}>
-            <span className="text-[20px] font-extrabold tracking-[-0.5px] text-[#4A148C]">ConvoCity</span>
-            <span className="inline-flex h-1.5 w-1.5 rounded-full bg-[#388E3C]" />
-          </div>
+        <div className="my-6 flex items-center gap-3">
+          <div className="h-px flex-1 bg-[#dbeafe]" />
+          <span className="text-[13px] text-[#5b5f7a]">or use your email</span>
+          <div className="h-px flex-1 bg-[#dbeafe]" />
+        </div>
 
-          <h1 className="text-3xl font-bold tracking-tight text-[#1A1A2E] mb-2 leading-tight">
-            {isSignup ? "Create your space" : "Welcome back"}
-          </h1>
-          <p className="text-[15px] leading-snug text-[#6B6B8A] mb-8">
-            {isSignup
-              ? "Join your team and redefine your presence."
-              : "Sign in to keep exploring the boundaries of remote work."}
-          </p>
-
-          {/* Google button */}
-          <button
-            id="btn-google-auth"
-            onClick={handleGoogle}
-            disabled={googleLoading || loading}
-            className="w-full flex items-center justify-center gap-3 h-[46px] bg-white border border-[#ececef] text-[#1A1A2E] rounded-2xl text-[15px] font-semibold cursor-pointer transition-all duration-200 shadow-sm hover:border-[#4A148C]/20 hover:bg-[#fcfcff] hover:shadow-[0_4px_12px_rgba(74,20,140,0.05)] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none"
+        {error && (
+          <div
+            role="alert"
+            className="mb-5 flex items-start gap-2.5 rounded-2xl border border-[#f6cfcf] bg-[#fff5f5] px-4 py-3 text-[14px] leading-snug text-[#b42318]"
           >
-            {googleLoading ? <Spinner /> : <GoogleIcon />}
-            <span>{isSignup ? "Continue with Google" : "Sign in with Google"}</span>
-          </button>
-
-          {/* Divider */}
-          <div className="flex items-center gap-3 my-7">
-            <div className="flex-1 h-px bg-gradient-to-r from-transparent to-[#e8e9ec]" />
-            <span className="text-[11px] font-bold tracking-widest uppercase text-[#9aa1bc]">or</span>
-            <div className="flex-1 h-px bg-gradient-to-l from-transparent to-[#e8e9ec]" />
+            <CircleAlert className="mt-px size-[18px] shrink-0" aria-hidden="true" />
+            <span>{error}</span>
           </div>
+        )}
 
-          {/* Error banner */}
-          {error && (
-            <div className="flex items-start gap-2.5 bg-[#fff7f6] border border-[#f3d4d2] rounded-2xl px-4 py-3.5 mb-6 text-[14px] text-[#ea4335] shadow-sm">
-              <svg className="w-[18px] h-[18px] shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
-              </svg>
-              <div className="leading-snug">{error}</div>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {isSignup && (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="name" className={LABEL_CLASS}>Full name</label>
+              <input
+                id="name"
+                type="text"
+                autoComplete="name"
+                required
+                value={name}
+                onChange={e => setName(e.target.value)}
+                placeholder="Your name"
+                className={INPUT_CLASS}
+              />
             </div>
           )}
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {isSignup && (
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="name" className="text-[13px] font-semibold text-[#1A1A2E] ml-1">Full name</label>
-                <input
-                  id="name"
-                  type="text"
-                  autoComplete="name"
-                  required
-                  value={name}
-                  onChange={e => setName(e.target.value)}
-                  placeholder="Design Guru"
-                  className="h-12 px-4 bg-[#f4f5f8] border border-transparent rounded-2xl text-[15px] text-[#1A1A2E] placeholder:text-[#9aa1bc] outline-none transition-all duration-200 focus:bg-white focus:border-[#B39DDB] focus:ring-[3px] focus:ring-[#EDE7F6] focus:shadow-sm"
-                />
-              </div>
-            )}
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="email" className={LABEL_CLASS}>Email address</label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              placeholder="you@company.com"
+              className={INPUT_CLASS}
+            />
+          </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="email" className="text-[13px] font-semibold text-[#1A1A2E] ml-1">Email address</label>
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                placeholder="studio@example.com"
-                className="h-12 px-4 bg-[#f4f5f8] border border-transparent rounded-2xl text-[15px] text-[#1A1A2E] placeholder:text-[#9aa1bc] outline-none transition-all duration-200 focus:bg-white focus:border-[#B39DDB] focus:ring-[3px] focus:ring-[#EDE7F6] focus:shadow-sm"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between ml-1 mr-1">
-                <label htmlFor="password" className="text-[13px] font-semibold text-[#1A1A2E]">Password</label>
-              </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="password" className={LABEL_CLASS}>Password</label>
+            <div className="relative">
               <input
                 id="password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 autoComplete={isSignup ? "new-password" : "current-password"}
                 required
                 minLength={8}
+                aria-describedby={isSignup ? "password-hint" : undefined}
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="h-12 px-4 bg-[#f4f5f8] border border-transparent rounded-2xl text-[15px] text-[#1A1A2E] placeholder:text-[#9aa1bc] outline-none transition-all duration-200 focus:bg-white focus:border-[#B39DDB] focus:ring-[3px] focus:ring-[#EDE7F6] focus:shadow-sm"
+                className={`${INPUT_CLASS} pr-12`}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(v => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className={`absolute right-1.5 top-1.5 flex size-9 cursor-pointer items-center justify-center rounded-xl text-[#5b5f7a] transition-colors hover:bg-[#e0efff] hover:text-[#2F6FEB] ${FOCUS_RING}`}
+              >
+                {showPassword ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
+              </button>
             </div>
+            {isSignup && (
+              <p id="password-hint" className="text-[13px] text-[#5b5f7a]">At least 8 characters</p>
+            )}
+          </div>
 
-            <button
-              id={isSignup ? "btn-signup-submit" : "btn-signin-submit"}
-              type="submit"
-              disabled={loading || googleLoading}
-              className="w-full h-12 mt-5 flex items-center justify-center gap-2 bg-[#7042b3] text-white rounded-2xl text-[15px] font-bold cursor-pointer transition-all duration-200 shadow-[0_6px_20px_rgba(74,20,140,0.25)] hover:bg-[#6434a6] hover:shadow-[0_8px_25px_rgba(74,20,140,0.35)] hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-55 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none"
-            >
-              {loading ? <Spinner /> : null}
-              {isSignup ? "Create Account" : "Sign In"}
-            </button>
-          </form>
+          <button
+            id={isSignup ? "btn-signup-submit" : "btn-signin-submit"}
+            type="submit"
+            disabled={loading || googleLoading}
+            className={`mt-6 flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-[#2F6FEB] to-[#4A8EF0] text-[15px] font-bold text-white shadow-[0_8px_20px_rgba(90,156,248,0.4)] transition-transform duration-150 ease-out hover:scale-[1.01] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 ${FOCUS_RING}`}
+          >
+            {loading ? <Spinner /> : null}
+            {isSignup ? "Create account" : "Sign in"}
+          </button>
+        </form>
 
-        </div>
-        
-        {/* Footer */}
-        <p className="text-center mt-6 text-[14px] font-medium text-[#6B6B8A]">
-            {isSignup ? "Already have an account? " : "Don't have an account? "}
-            <Link
-              href={isSignup ? "/sign-in" : "/sign-up"}
-              className="text-[#7042b3] font-semibold hover:text-[#4A148C] transition-colors"
-            >
-              {isSignup ? "Sign in" : "Sign up"}
-            </Link>
+        <p className="mt-6 text-center text-[14px] text-[#5b5f7a]">
+          {isSignup ? "Already have an account? " : "New to ConvoCity? "}
+          <Link
+            href={isSignup ? "/sign-in" : "/sign-up"}
+            className={`rounded font-semibold text-[#2F6FEB] underline-offset-4 hover:underline ${FOCUS_RING}`}
+          >
+            {isSignup ? "Sign in" : "Create an account"}
+          </Link>
         </p>
-
       </div>
-    </main>
+    </div>
   );
 }
