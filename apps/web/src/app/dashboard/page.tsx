@@ -4,13 +4,11 @@ import { useState, type ReactNode } from "react";
 import {
   BookOpenText,
   Camera,
-  Globe,
   LogOut,
   Mic,
   Monitor,
   Video,
   Shield,
-  Share2,
   Sparkles,
   SquareArrowOutUpRight,
   UserPlus,
@@ -25,6 +23,13 @@ import ChatSvg from "../svg/chat";
 import WhiteboardSvg from "../svg/whiteboard";
 import { ShaderBackground } from '../shader/shaderbackground';
 import HeroPanel from "@/components/HeroPanel";
+import BlockField from "@/components/block-field/BlockField";
+
+const NAV_LINKS = [
+  { name: "Features", href: "#features" },
+  { name: "Method", href: "#method" },
+  { name: "Wall of Love", href: "#testimonials" },
+];
 
 function ControlIcon({
   icon: Icon,
@@ -208,11 +213,7 @@ export default function DashboardPage() {
             </div>
 
             <nav className="ml-2 hidden gap-1 md:flex">
-              {[
-                { name: "Features", href: "#features" },
-                { name: "Method", href: "#method" },
-                { name: "Wall of Love", href: "#testimonials" }
-              ].map((link) => (
+              {NAV_LINKS.map((link) => (
                 <a
                   key={link.name}
                   href={link.href}
@@ -498,85 +499,40 @@ export default function DashboardPage() {
             </div>
           </section>
 
-          <footer className="bg-[#f7f7f8] pb-0 pt-6">
-            <div className="mx-auto max-w-[1400px] px-8 sm:px-12 lg:px-20">
-              <div className="grid gap-14 border-t border-black/[0.04] pb-12 pt-14 lg:grid-cols-[1.4fr_0.7fr_0.7fr] lg:gap-20">
-                <div className="max-w-[360px]">
-                  <p className="text-[21px] font-bold tracking-[-0.05em] text-[#7BB4FF]">ConvoCity</p>
-                  <p className="mt-8 text-[17px] leading-[1.55] text-[#363c49]">
-                    Designing the future of communication through spatial intuition and organic connection.
-                  </p>
+          <footer className="relative flex min-h-[520px] items-end overflow-hidden bg-[#f7f7f8] sm:min-h-[560px]">
+            <BlockField className="absolute inset-0" />
 
-                  <div className="mt-10 flex items-center gap-3">
-                    <a
-                      href="#"
-                      className="flex h-11 w-11 items-center justify-center rounded-full bg-[#edf0f4] text-[#22242b] transition-colors duration-150 ease-out hover:bg-[#e3e7ec]"
-                      aria-label="Language"
-                    >
-                      <Globe className="h-4 w-4" />
-                    </a>
-                    <a
-                      href="#"
-                      className="flex h-11 w-11 items-center justify-center rounded-full bg-[#edf0f4] text-[#6b7380] transition-colors duration-150 ease-out hover:bg-[#e3e7ec]"
-                      aria-label="Share"
-                    >
-                      <Share2 className="h-4 w-4" />
-                    </a>
+            {/* Lets the cursor reach the blocks underneath; only the links take clicks. */}
+            <div className="pointer-events-none relative z-10 mx-auto w-full max-w-[1400px] px-4 pb-6 sm:px-12 sm:pb-12 lg:px-20">
+              <div className="rounded-[32px] border border-white bg-white/85 px-6 py-7 shadow-[0_20px_60px_rgba(51,92,255,0.12)] backdrop-blur-xl sm:px-10 sm:py-9">
+                <div className="flex flex-col gap-7 md:flex-row md:items-start md:justify-between">
+                  <div className="max-w-[380px]">
+                    <p className="text-[21px] font-bold tracking-[-0.05em] text-[#2F6FEB]">ConvoCity</p>
+                    <p className="mt-3 text-[16px] leading-[1.55] text-[#363c49]">
+                      Designing the future of communication through spatial intuition and organic connection.
+                    </p>
                   </div>
+
+                  <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-3 text-[15px] font-medium text-[#2d3340]">
+                    {NAV_LINKS.map((link) => (
+                      <a
+                        key={link.name}
+                        href={link.href}
+                        className="pointer-events-auto rounded transition-colors duration-150 ease-out hover:text-[#2F6FEB]"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          document.querySelector(link.href)?.scrollIntoView({ behavior: "smooth" });
+                        }}
+                      >
+                        {link.name}
+                      </a>
+                    ))}
+                  </nav>
                 </div>
 
-                <div>
-                  <h3 className="text-[18px] font-semibold tracking-[-0.03em] text-[#23252c]">Platform</h3>
-                  <div className="mt-8 flex flex-col gap-4 text-[17px] text-[#2d3340]">
-                    <a href="#" className="transition-colors duration-150 ease-out hover:text-[#7BB4FF]">
-                      Marketplace
-                    </a>
-                    <a href="#" className="transition-colors duration-150 ease-out hover:text-[#7BB4FF]">
-                      Developer API
-                    </a>
-                    <a href="#" className="transition-colors duration-150 ease-out hover:text-[#7BB4FF]">
-                      Templates
-                    </a>
-                    <a href="#" className="transition-colors duration-150 ease-out hover:text-[#7BB4FF]">
-                      Security
-                    </a>
-                  </div>
-                </div>
-
-                <div>
-                  <h3 className="text-[18px] font-semibold tracking-[-0.03em] text-[#23252c]">Company</h3>
-                  <div className="mt-8 flex flex-col gap-4 text-[17px] text-[#2d3340]">
-                    <a href="#" className="transition-colors duration-150 ease-out hover:text-[#7BB4FF]">
-                      Our Story
-                    </a>
-                    <a href="#" className="transition-colors duration-150 ease-out hover:text-[#7BB4FF]">
-                      Careers
-                    </a>
-                    <a href="#" className="transition-colors duration-150 ease-out hover:text-[#7BB4FF]">
-                      Press Kit
-                    </a>
-                    <a href="#" className="transition-colors duration-150 ease-out hover:text-[#7BB4FF]">
-                      Legal
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-t-[26px] bg-white">
-              <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-8 py-14 text-[15px] text-[#2f3440] sm:px-12 md:flex-row md:items-center md:justify-between lg:px-20">
-                <p>© 2026 ConvoCity Inc. All rights reserved.</p>
-                <div className="flex flex-wrap items-center gap-8">
-                  <a href="#" className="transition-colors duration-150 ease-out hover:text-[#7BB4FF]">
-                    Privacy Policy
-                  </a>
-                  <a href="#" className="transition-colors duration-150 ease-out hover:text-[#7BB4FF]">
-                    Terms of Service
-                  </a>
-                  <a href="#" className="transition-colors duration-150 ease-out hover:text-[#7BB4FF]">
-                    Cookies
-                  </a>
-                </div>
+                <p className="mt-7 border-t border-[#dbeafe] pt-5 text-[14px] text-[#4f5563]">
+                  © 2026 ConvoCity Inc. All rights reserved.
+                </p>
               </div>
             </div>
           </footer>
