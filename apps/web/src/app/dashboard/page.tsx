@@ -22,7 +22,7 @@ import ProximitySvg from "../svg/proximity";
 import ChatSvg from "../svg/chat";
 import WhiteboardSvg from "../svg/whiteboard";
 import { ShaderBackground } from '../shader/shaderbackground';
-import HeroPanel from "@/components/HeroPanel";
+import Hero from "@/components/hero/Hero";
 import BlockField from "@/components/block-field/BlockField";
 
 const NAV_LINKS = [
@@ -182,11 +182,6 @@ export default function DashboardPage() {
   return (
     <>
       <style>{`
-        @keyframes fadeUp {
-          from { opacity: 0; transform: translateY(16px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-
         @keyframes fade-up {
           from { opacity: 0; transform: translateY(12px); }
           to { opacity: 1; transform: translateY(0); }
@@ -205,11 +200,11 @@ export default function DashboardPage() {
         </div>
 
         <header className="sticky top-0 z-40">
-          <div className="mx-auto flex h-[60px] max-w-[1200px] items-center gap-8 px-7">
+          <div className="mx-auto flex h-[60px] max-w-[1200px] items-center gap-4 px-4 sm:gap-8 sm:px-7">
             <div className="flex items-center gap-2">
               <span 
               onClick={() => router.push("/dashboard")}
-              className="text-[17px] font-extrabold tracking-[-0.5px] text-[#7BB4FF] cursor-pointer">ConvoCity</span>
+              className="text-[17px] font-extrabold tracking-[-0.5px] text-[#2F6FEB] cursor-pointer">ConvoCity</span>
             </div>
 
             <nav className="ml-2 hidden gap-1 md:flex">
@@ -217,7 +212,7 @@ export default function DashboardPage() {
                 <a
                   key={link.name}
                   href={link.href}
-                  className="rounded-full px-3.5 py-1.5 text-sm font-medium no-underline text-[#6B6B8A] transition-colors hover:text-[#7BB4FF] hover:bg-black/5"
+                  className="rounded-full px-3.5 py-1.5 text-sm font-medium no-underline text-[#3f4460] transition-colors hover:text-[#2F6FEB] hover:bg-black/5"
                   onClick={(e) => {
                     e.preventDefault();
                     document.querySelector(link.href)?.scrollIntoView({ behavior: 'smooth' });
@@ -236,7 +231,7 @@ export default function DashboardPage() {
               </button>
               <button
                 onClick={() => router.push(session ? "/v1/space" : "/sign-in")}
-                className="cursor-pointer rounded-[22px] border-none bg-[#7BB4FF] px-5 py-2 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(123,180,255,0.35)] transition-all hover:bg-[#5A9CF8]"
+                className="cursor-pointer whitespace-nowrap rounded-[22px] border-none bg-[#2F6FEB] px-5 py-2 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(47,111,235,0.3)] transition-colors hover:bg-[#2560d4]"
               >
                 Create Space
               </button>
@@ -260,62 +255,7 @@ export default function DashboardPage() {
           </div>
         </header>
 
-          <div className="relative z-10 mx-auto flex min-h-[calc(100vh-63px)] max-w-[1200px] flex-col items-center justify-center px-7 py-20 text-center">
-            <div className="animate-[fadeUp_0.6s_ease_both] flex flex-col items-center">
-              <h1 className="m-0 mb-6 max-w-[800px] text-[clamp(42px,6vw,72px)] font-black leading-[1.1] tracking-[-1.5px] text-[#609ff2]">
-                The office is
-                <br />
-                wherever your{" "}
-                <em 
-                  className="not-italic text-[#609ff2]"
-                  style={{ textShadow: '-4px 0px 0px #3D85FF, 4px 0px 0px #335CFF' }}
-                >
-                  team is.
-                </em>
-              </h1>
-
-              <p className="m-0 mb-10 max-w-[600px] text-[18px] leading-[1.6] text-[#6B6B8A]">
-                Connect with your team in shared virtual spaces. Move, talk, and collaborate naturally.
-              </p>
-
-              <div className="flex flex-wrap items-center justify-center gap-4">
-                <button
-                  onClick={() => router.push(session ? "/v1/space" : "/sign-in")}
-                  className="cursor-pointer rounded-2xl border-none bg-gradient-to-br from-[#5A9CF8] to-[#9CC8FF] px-8 py-4 text-[15px] font-bold text-white shadow-[0px_0.5px_0px_0px_#4A8EF0_inset,0px_8px_20px_0px_rgba(123,180,255,0.4)] transition-transform duration-150 ease-out hover:scale-[1.02] active:scale-[0.97]"
-                >
-                  Start for Free
-                </button>
-                <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.querySelector('#method')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="group flex cursor-pointer items-center justify-center gap-1.5 rounded-[16px] border-none bg-[#f0f1f3] px-6 py-3.5 text-[15px] font-semibold text-[#1A1A2E] transition-colors hover:text-[#7BB4FF] shadow-[0px_0.5px_0px_0px_#4A8EF0_inset] p-4"
-                >
-                  How it Works
-                  <svg
-                    className="transition-transform duration-200 group-hover:translate-x-1"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M5 12h14M12 5l7 7-7 7" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <div className="mt-20 w-full animate-[fadeUp_0.8s_0.15s_ease_both]">
-              <div className="relative mx-auto max-w-[1000px]">
-                <HeroPanel />
-              </div>
-            </div>
-          </div>
+          <Hero onStart={() => router.push(session ? "/v1/space" : "/sign-in")} />
         </section>
 
         <main className="relative z-10">
